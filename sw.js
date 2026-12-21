@@ -3,9 +3,9 @@ const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './css/style.css',
-  './js/data.js',
-  './js/app.js'
+  './style.css',
+  './data.js',
+  './app.js'
 ];
 
 self.addEventListener('install', (event) => {
