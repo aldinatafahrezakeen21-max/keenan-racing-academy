@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keenan's Racing Academy</title>
+    <!-- Tautan PWA Manifest -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#ef4444">
+    <link rel="apple-touch-icon" href="./icons/icon-192.png">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- File CSS -->
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+<body class="flex flex-col justify-between text-slate-800">
+
+    <!-- Confetti Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Header Bar -->
+    <header class="w-full bg-white/95 backdrop-blur-md shadow-md border-b-4 border-red-500 sticky top-0 z-30">
+        <div class="checkered-bar h-2.5 w-full"></div>
+        <div class="max-w-7xl mx-auto px-5 py-2.5 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <button id="btn-home" onclick="showScreen('home')" class="hidden btn-bounce bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-1.5 rounded-2xl border-2 border-slate-300 shadow-sm flex items-center gap-2 text-base cursor-pointer">
+                    <span>🏠</span> Garasi
+                </button>
+                <div class="flex items-center gap-2.5 cursor-pointer" onclick="showScreen('home')">
+                    <span class="text-3xl">🏁</span>
+                    <div>
+                        <h1 class="text-xl md:text-2xl font-bold text-red-600 leading-none tracking-wide">Keenan's Racing Academy</h1>
+                        <p class="text-[11px] font-semibold text-slate-500 mt-0.5">Belajar Bahasa Inggris &amp; Berhitung Seru</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timer, Stars & Trophies Counters -->
+            <div class="flex items-center gap-2.5 flex-wrap justify-end">
+                <div class="flex items-center gap-1.5 bg-slate-100 border-2 border-slate-300 px-2.5 py-1 rounded-full shadow-inner">
+                    <span class="text-base" title="Timer Belajar">⏱️</span>
+                    <div class="hidden sm:flex items-center gap-1">
+                        <button onclick="setTimerPreset(5)" data-min="5" class="timer-preset-btn text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-slate-600 hover:bg-amber-200 cursor-pointer transition">5m</button>
+                        <button onclick="setTimerPreset(10)" data-min="10" class="timer-preset-btn text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-400 text-slate-900 cursor-pointer transition">10m</button>
+                        <button onclick="setTimerPreset(15)" data-min="15" class="timer-preset-btn text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-slate-600 hover:bg-amber-200 cursor-pointer transition">15m</button>
+                    </div>
+                    <span id="timer-display" class="font-bold text-slate-800 text-sm md:text-base min-w-[46px] text-center tabular-nums">10:00</span>
+                    <button id="timer-toggle-btn" onclick="toggleTimer()" class="bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-bold w-7 h-7 rounded-full flex items-center justify-center shadow cursor-pointer" title="Mulai / Jeda">▶️</button>
+                    <button onclick="resetTimer()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold w-7 h-7 rounded-full flex items-center justify-center cursor-pointer" title="Reset Timer">🔄</button>
+                </div>
+
+                <div class="flex items-center gap-1.5 bg-amber-100 border-2 border-amber-400 px-3 py-1 rounded-full shadow-inner">
+                    <span class="text-lg">🏆</span>
+                    <span id="trophy-count" class="text-lg font-bold text-amber-700">0</span>
+                    <span class="text-xs font-bold text-amber-600 hidden lg:inline">Trofi</span>
+                </div>
+                <div class="flex items-center gap-1.5 bg-sky-100 border-2 border-sky-400 px-3 py-1 rounded-full shadow-inner">
+                    <span class="text-lg">⭐</span>
+                    <span id="star-count" class="text-lg font-bold text-sky-700">0</span>
+                    <span class="text-xs font-bold text-sky-600 hidden lg:inline">Bintang</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow flex items-center justify-center px-4 py-3 md:px-6 md:py-4 max-w-7xl w-full mx-auto">
+
+        <!-- SCREEN 1: HOME / GARAGE DASHBOARD -->
+        <section id="screen-home" class="w-full flex flex-col items-center gap-5">
+            <div class="w-full bg-white rounded-3xl p-4 md:p-5 shadow-xl border-4 border-sky-400 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="animate-float bg-red-100 rounded-full p-2.5 border-4 border-red-400 shadow-lg flex-shrink-0">
+                        <svg width="78" height="78" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Racer Turbo">
+                            <circle cx="50" cy="50" r="42" fill="#EF4444" stroke="#991B1B" stroke-width="5"/>
+                            <path d="M42 9 L58 9 L55 31 L45 31 Z" fill="white"/>
+                            <rect x="20" y="34" width="60" height="27" rx="13.5" fill="#0F172A" stroke="#38BDF8" stroke-width="3"/>
+                            <circle cx="38" cy="47.5" r="6" fill="white"/>
+                            <circle cx="62" cy="47.5" r="6" fill="white"/>
+                            <circle cx="40" cy="46.5" r="2.5" fill="#0F172A"/>
+                            <circle cx="64" cy="46.5" r="2.5" fill="#0F172A"/>
+                            <path d="M28 40 Q35 37 42 40" stroke="white" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+                            <path d="M41 72 Q50 80 59 72" stroke="white" stroke-width="4" stroke-linecap="round" fill="none"/>
+                            <path d="M6 48 L15 44 L15 56 Z" fill="#FACC15"/>
+                            <path d="M94 48 L85 44 L85 56 Z" fill="#FACC15"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="inline-block bg-red-500 text-white text-xs font-bold px-3 py-0.5 rounded-full mb-1 uppercase tracking-wider">Racer Turbo</span>
+                        <h2 class="text-2xl md:text-4xl font-bold text-slate-800">Hello, Keenan! <span class="text-red-500">Ready to race?</span></h2>
+                        <p class="text-base md:text-lg text-slate-600 mt-0.5">Pilih lintasan bermainmu hari ini! Arahkan kursor atau klik tombol speaker untuk mendengar suara Turbo.</p>
+                    </div>
+                </div>
+                <button onclick="greetKeenan()" class="btn-bounce bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-lg px-6 py-3.5 rounded-2xl border-b-4 border-amber-600 shadow-lg flex items-center gap-2.5 flex-shrink-0 cursor-pointer">
+                    <span class="text-2xl">🔊</span> Sapa Turbo!
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 w-full">
+                <button onclick="startCountGame()" class="btn-bounce bg-gradient-to-b from-red-500 to-red-600 text-white rounded-3xl p-5 shadow-xl border-b-8 border-red-800 flex flex-col items-center text-center gap-2.5 h-full cursor-pointer">
+                    <div class="bg-white/25 rounded-full p-3.5 text-5xl shadow-inner">🏎️</div>
+                    <h3 class="text-2xl font-bold">Hitung Mobil &amp; Motor</h3>
+                    <span class="bg-red-800/40 px-3 py-0.5 rounded-full text-sm font-semibold">Counting Game</span>
+                    <p class="text-red-50 text-sm md:text-base leading-snug">Klik mobil &amp; motor untuk berhitung 1–10. Arahkan kursor ke angka untuk mendengar Inggris &amp; Indonesia!</p>
+                </button>
+
+                <button onclick="startSpeakGame()" class="btn-bounce bg-gradient-to-b from-emerald-400 to-emerald-500 text-white rounded-3xl p-5 shadow-xl border-b-8 border-emerald-700 flex flex-col items-center text-center gap-2.5 h-full cursor-pointer">
+                    <div class="bg-white/25 rounded-full p-3.5 text-5xl shadow-inner">🗣️</div>
+                    <h3 class="text-2xl font-bold">Ayo Sapa - Biar Supel!</h3>
+                    <span class="bg-emerald-700/40 px-3 py-0.5 rounded-full text-sm font-semibold">Speak &amp; Be Friendly</span>
+                    <p class="text-emerald-50 text-sm md:text-base leading-snug">Berlatih berani menyapa &amp; menjawab dalam Bahasa Inggris bersama Racer Turbo!</p>
+                </button>
+
+                <button onclick="openGarage()" class="btn-bounce bg-gradient-to-b from-sky-400 to-sky-500 text-white rounded-3xl p-5 shadow-xl border-b-8 border-sky-700 flex flex-col items-center text-center gap-2.5 h-full cursor-pointer">
+                    <div class="bg-white/25 rounded-full p-3.5 text-5xl shadow-inner">🧰</div>
+                    <h3 class="text-2xl font-bold">Garasi Kata</h3>
+                    <span class="bg-sky-700/40 px-3 py-0.5 rounded-full text-sm font-semibold">Vocabulary Soundboard</span>
+                    <p class="text-sky-50 text-sm md:text-base leading-snug">Klik kartu warna, benda balap, hewan, &amp; alat sekolah untuk mendengar Bahasa Inggrisnya!</p>
+                </button>
+            </div>
+        </section>
+
+        <!-- SCREEN 2: COUNTING GAME -->
+        <section id="screen-count" class="hidden w-full max-w-5xl flex flex-col items-center gap-4">
+            <div class="w-full flex flex-wrap items-center justify-between bg-white px-5 py-2.5 rounded-2xl shadow-md border-2 border-red-400 gap-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-lg md:text-xl font-bold text-red-600">🏎️ Hitung Mobil &amp; Motor</span>
+                    <button onclick="playCountPrompt()" class="bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold px-3 py-1 rounded-full text-sm flex items-center gap-1 border border-amber-300 cursor-pointer">
+                        🔊 Ulangi Soal
+                    </button>
+                </div>
+                <span id="count-progress" class="bg-red-100 text-red-700 font-bold px-4 py-1 rounded-full text-base">Lap 1 / 5</span>
+            </div>
+
+            <div class="w-full bg-white rounded-3xl p-5 shadow-xl border-4 border-red-400 flex flex-col items-center gap-4">
+                <div class="text-center">
+                    <h2 id="count-prompt-text" class="text-2xl md:text-3xl font-bold text-slate-800">How many racing cars are there?</h2>
+                    <p class="text-slate-500 font-medium text-sm md:text-base">Klik gambarnya satu per satu untuk berhitung! (Dihitung: <span id="clicked-counter" class="text-red-600 font-bold text-lg">0</span>)</p>
+                </div>
+
+                <div id="count-items-container" class="w-full min-h-[145px] bg-slate-50 rounded-2xl border-2 border-slate-200 p-4 flex flex-wrap items-center justify-center gap-3.5"></div>
+
+                <div class="w-full pt-1">
+                    <p class="text-center text-xs md:text-sm font-bold text-sky-600 uppercase tracking-wider mb-2.5 flex items-center justify-center gap-2">
+                        <span>🔊</span> Arahkan kursor ke angka untuk mendengar Bahasa Inggris &amp; Indonesia!
+                    </p>
+                    <div id="count-options" class="grid grid-cols-3 gap-4 max-w-2xl mx-auto"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN 3: SPEAKING & ROLEPLAY -->
+        <section id="screen-speak" class="hidden w-full max-w-4xl flex flex-col items-center gap-4">
+            <div class="w-full flex items-center justify-between bg-white px-5 py-2.5 rounded-2xl shadow-md border-2 border-emerald-400">
+                <span class="text-lg md:text-xl font-bold text-emerald-700 flex items-center gap-2">
+                    <span>🗣️</span> Ayo Sapa - Biar Supel!
+                </span>
+                <span id="speak-progress" class="bg-emerald-100 text-emerald-800 font-bold px-4 py-1 rounded-full text-base">Lap 1 / 4</span>
+            </div>
+
+            <div class="w-full bg-white rounded-3xl p-6 md:p-7 shadow-xl border-4 border-emerald-400 flex flex-col items-center text-center gap-4">
+                <div class="text-6xl animate-float" id="speak-emoji">👋</div>
+
+                <div>
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Racer Turbo bertanya:</p>
+                    <h2 id="speak-question" class="text-3xl md:text-4xl font-bold text-slate-800">"Hello! What is your name?"</h2>
+                    <p id="speak-question-id" class="text-base md:text-lg text-slate-500 mt-1">(Halo! Siapa namamu?)</p>
+                </div>
+
+                <button onclick="playSpeakQuestion()" class="btn-bounce bg-sky-500 hover:bg-sky-400 text-white font-bold text-lg px-7 py-2.5 rounded-2xl border-b-4 border-sky-700 shadow-md flex items-center gap-2.5 cursor-pointer">
+                    <span class="text-xl">🔊</span> Dengarkan Pertanyaan
+                </button>
+
+                <div class="w-full bg-amber-50 border-2 border-dashed border-amber-400 rounded-2xl p-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div class="text-left">
+                        <p class="text-xs font-bold text-amber-600 uppercase">Contoh jawaban untuk Keenan:</p>
+                        <p id="speak-answer" class="text-xl md:text-2xl font-bold text-slate-800">"My name is Keenan!"</p>
+                    </div>
+                    <button onclick="playSpeakAnswer()" class="btn-bounce bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold px-4 py-2.5 rounded-xl border-b-4 border-amber-600 flex items-center gap-2 flex-shrink-0 cursor-pointer">
+                        <span>🔊</span> Contoh Suara
+                    </button>
+                </div>
+
+                <button onclick="confirmSpoken()" class="btn-bounce w-full sm:w-auto bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xl md:text-2xl px-10 py-3.5 rounded-2xl border-b-8 border-emerald-700 shadow-xl flex items-center justify-center gap-2.5 cursor-pointer">
+                    <span>🌟</span> Sudah Jawab! / I Did It!
+                </button>
+            </div>
+        </section>
+
+        <!-- SCREEN 4: VOCABULARY SOUNDBOARD -->
+        <section id="screen-garage" class="hidden w-full max-w-6xl flex flex-col items-center gap-3">
+            <div class="w-full flex flex-col sm:flex-row items-center justify-between bg-white px-5 py-2.5 rounded-2xl shadow-md border-2 border-sky-400 gap-2">
+                <h2 class="text-xl md:text-2xl font-bold text-sky-700 flex items-center gap-2">🧰 Garasi Kata Keenan</h2>
+                <p class="text-slate-500 font-medium text-sm">Pilih kategori lalu klik kartu untuk mendengar Bahasa Inggrisnya! 🔊</p>
+            </div>
+
+            <div id="garage-tabs" class="w-full flex flex-wrap items-center justify-center gap-2"></div>
+            <div id="garage-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 w-full"></div>
+        </section>
+
+        <!-- SCREEN 5: CELEBRATION / TROPHY SCREEN -->
+        <section id="screen-win" class="hidden w-full max-w-3xl flex flex-col items-center text-center gap-5 bg-white rounded-3xl p-7 md:p-9 shadow-2xl border-8 border-amber-400">
+            <div class="text-7xl animate-bounce">🏆</div>
+            <div>
+                <span class="inline-block bg-amber-400 text-slate-900 font-bold px-4 py-1 rounded-full text-sm uppercase tracking-widest mb-2">Finish Line!</span>
+                <h2 class="text-4xl md:text-5xl font-bold text-red-600">YOU WIN, KEENAN!</h2>
+                <p id="win-subtitle" class="text-lg md:text-xl text-slate-600 mt-2">Hebat sekali! Kamu dapat 1 Trofi baru hari ini! 🎉</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-4 mt-1">
+                <button id="btn-play-again" class="btn-bounce bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xl px-8 py-3.5 rounded-2xl border-b-8 border-emerald-700 shadow-lg flex items-center gap-2 cursor-pointer">
+                    <span>🔄</span> Main Lagi
+                </button>
+                <button onclick="showScreen('home')" class="btn-bounce bg-sky-500 hover:bg-sky-400 text-white font-bold text-xl px-8 py-3.5 rounded-2xl border-b-8 border-sky-700 shadow-lg flex items-center gap-2 cursor-pointer">
+                    <span>🏠</span> Kembali ke Garasi
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Gentle Time-Up Celebration Modal -->
+    <div id="timer-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 md:p-8 max-w-md w-full text-center shadow-2xl border-8 border-amber-400 flex flex-col items-center gap-4 pop-in">
+            <div class="text-6xl animate-bounce">🏁🌟</div>
+            <div>
+                <span class="inline-block bg-amber-100 text-amber-700 font-bold px-3 py-0.5 rounded-full text-xs uppercase tracking-wider mb-1">Waktu Belajar Selesai!</span>
+                <h3 class="text-2xl md:text-3xl font-bold text-red-600">Waktunya Istirahat, Juara Keenan!</h3>
+                <p class="text-slate-600 text-sm md:text-base mt-2">Hebat sekali hari ini sudah fokus belajar! Istirahatkan mata dulu, minum air, atau lanjut main di luar ya.</p>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3 w-full justify-center mt-1">
+                <button onclick="claimTimerBonus()" class="btn-bounce bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-base px-6 py-3 rounded-2xl border-b-4 border-emerald-700 shadow-lg flex items-center justify-center gap-2 cursor-pointer">
+                    <span>⭐</span> Ambil Bonus Bintang!
+                </button>
+                <button onclick="closeTimerModal()" class="btn-bounce bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-base px-5 py-3 rounded-2xl border-b-4 border-slate-400 cursor-pointer">
+                    Nanti Lagi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="w-full">
+        <div class="checkered-bar h-2.5 w-full"></div>
+        <div class="bg-slate-800 text-slate-300 text-center py-1.5 text-xs font-medium">
+            Keenan's Racing Academy 🏎️ | Dibuat khusus untuk Keenan — siap masuk SD dengan ceria!
+        </div>
+    </footer>
+
+    <!-- File JavaScript (data.js HARUS di atas app.js) -->
+    <script src="./js/data.js"></script>
+    <script src="./js/app.js"></script>
+
+    <!-- Registrasi Service Worker untuk PWA -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(() => console.log('PWA Service Worker aktif!'))
+                    .catch(err => console.log('Gagal daftar SW:', err));
+            });
+        }
+    </script>
+</body>
+</html>
